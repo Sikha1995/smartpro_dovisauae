@@ -133,14 +133,23 @@ class JobOrderCommentsController extends Controller
                 'req_id' => 'required|integer',
                 'line_id' => 'nullable|integer',
                 'comment' => 'required|string|max:500',
+                'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx,gif,svg|max:5120',
             ]);
 
             $type = Requests::DMS_REQUEST;
+            $filePath = null;
+            if ($request->hasFile('file')) {
+                $filename = Str::uuid() . '.' . $request->file('file')->getClientOriginalExtension();
+                $request->file('file')->storeAs('comments', $filename, 'public');
+                $filePath = $filename; 
+            }
+            
             JobOrderComments::create([
                 'trans_no' => $validated['req_id'],
                 'type' => $type,
                 'line_id' => $validated['line_id'] ?? null,
                 'comment' => $validated['comment'],
+                'file' => $filePath,
                 'active' => true,
                 'created_by' => Auth::user()->id
             ]);
